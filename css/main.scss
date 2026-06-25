@@ -119,17 +119,11 @@ a {
 }
 
 .warn {
-  background-color: rgba(255, 243, 148, 0.5);
-  color: #ad5f00;
-
   background-color: var(--warning-bg-color);
   color: var(--warning-fg-color);
 }
 
 .critical {
-  background-color: rgba(255, 140, 130, 0.5);
-  color: #7a0000;
-
   background-color: var(--critical-bg-color);
   color: var(--critical-fg-color);
 }
