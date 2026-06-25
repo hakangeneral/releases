@@ -3,9 +3,20 @@ import json
 import os
 import sys
 from github import Github
+from github.GithubException import GithubException
 from github.GithubException import UnknownObjectException as GithubUnknownObjectException
 
-g = Github(os.environ['GITHUB_TOKEN'], per_page=100)
+token = os.environ.get('GITHUB_TOKEN')
+if not token:
+  print('Error: GITHUB_TOKEN environment variable is not set.', file=sys.stderr)
+  print('Create a token at https://github.com/settings/tokens with repo permissions.', file=sys.stderr)
+  sys.exit(1)
+
+try:
+  g = Github(token, per_page=100)
+except GithubException as e:
+  print('Error: Failed to authenticate with GitHub: {}'.format(e), file=sys.stderr)
+  sys.exit(1)
 
 class NoReleasesFound(Exception):
   pass
@@ -22,7 +33,11 @@ class Repo:
     self.default_branch = self.repo.default_branch
     self.commits = self.repo.get_commits(since=self.releases[0].created_at,sha=self.default_branch)
 
-org = g.get_organization('elementary')
+try:
+  org = g.get_organization('elementary')
+except GithubException as e:
+  print('Error: Failed to fetch organization "elementary": {}'.format(e), file=sys.stderr)
+  sys.exit(1)
 
 repos = []
 for repo in org.get_repos(sort="full_name"):
@@ -30,9 +45,12 @@ for repo in org.get_repos(sort="full_name"):
     print ('Processing {}...'.format(repo.name))
     try:
       repos.append(Repo(repo))
-    # This catches repos that don't have releases and ignores them
     except NoReleasesFound:
       pass
+    except GithubException as e:
+      print('Warning: GitHub API error processing {}: {}'.format(repo.name, e), file=sys.stderr)
+    except Exception as e:
+      print('Warning: Unexpected error processing {}: {}'.format(repo.name, e), file=sys.stderr)
 
 repos = sorted(repos, key=lambda repo: repo.last_release_timestamp, reverse=True)
 
@@ -44,8 +62,10 @@ for repo in repos:
     new_commits = repo.commits.totalCount - 1
     if new_commits < 0:
       new_commits = 0
-  except GithubUnknownObjectException:
-    pass
+  except GithubUnknownObjectException as e:
+    print('Warning: Could not fetch commits for {}: {}'.format(repo.repo.name, e), file=sys.stderr)
+  except GithubException as e:
+    print('Warning: GitHub API error fetching commits for {}: {}'.format(repo.repo.name, e), file=sys.stderr)
 
   releases = []
   for release in repo.releases:
@@ -65,5 +85,11 @@ for repo in repos:
     "default_branch": repo.default_branch
   })
   
-with open('_data/repos.json', 'w') as outfile:
+try:
+  with open('_data/repos.json', 'w') as outfile:
     json.dump(json_out, outfile, indent=2, ensure_ascii=False)
+except OSError as e:
+  print('Error: Failed to write _data/repos.json: {}'.format(e), file=sys.stderr)
+  sys.exit(1)
+
+print('Successfully wrote {} repos to _data/repos.json'.format(len(json_out)))
