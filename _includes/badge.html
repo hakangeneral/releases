@@ -1,0 +1,19 @@
+{% if include.commits == 0 %}
+  <span class="badge good">Up to date</span>
+{% elsif include.commits == 1 %}
+  <span class="badge">
+    <a href="{{ include.href }}">{{ include.commits }} commit</a>
+  </span>
+{% elsif include.commits > 1 and include.commits < 15 %}
+  <span class="badge">
+    <a href="{{ include.href }}">{{ include.commits }} commits</a>
+  </span>
+{% elsif include.commits >= 15 and include.commits < 50 %}
+  <span class="badge warn">
+    <a href="{{ include.href }}">{{ include.commits }} commits</a>
+  </span>
+{% elsif include.commits >= 50 %}
+  <span class="badge critical">
+    <a href="{{ include.href }}">{{ include.commits }} commits</a>
+  </span>
+{% endif %}
