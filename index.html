@@ -35,8 +35,8 @@ layout: default
                 on
                 <time datetime="{{ release.release_date }}" title="{{ release.release_date }}">{{ release.release_date | date: "%b %e, %Y" }}</time>
               </summary>
-              <h4>{{ release.title }}</h4>
-              <p>{{ release.body }}</p>
+              <h4>{{ release.title | escape }}</h4>
+              <div>{{ release.body | strip_html | newline_to_br }}</div>
             </details>
           {% endif %}
         {% endfor %}

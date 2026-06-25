@@ -3,5 +3,9 @@ _site
 .sass-cache
 .jekyll-metadata
 
+# Environment and secrets
+.env
+.env.*
+
 # Naughty, I know, but we should always use the latest on GitHub pages
 Gemfile.lock

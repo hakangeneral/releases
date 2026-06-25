@@ -59,5 +59,5 @@ pip install PyGithub
 Lastly, run `release.py` re-using your token as an environment variable, e.g.:
 
 ```sh
-GITHUB_TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ python3 release.py
+GITHUB_TOKEN=your_github_token_here python3 release.py
 ```
